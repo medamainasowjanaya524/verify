@@ -1,189 +1,144 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}User Registration — ChequeNet{% endblock %}
+
 {% block content %}
-    <style>
-        .register-container {
-            max-width: 1000px;
-            margin: 100px auto 60px auto;
-            padding: 40px;
-            background: rgba(3, 31, 75, 0.9); /* Navy blue with transparency */
-            border-radius: 20px;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(10px);
-            color: #ffffff;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .register-container h2 {
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin-bottom: 30px;
-            text-align: center;
-            background: linear-gradient(45deg, #FFD700, #ffffff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); /* Gold glow */
-        }
-        .register-container .form-group {
-            margin-bottom: 20px;
-        }
-        .register-container label {
-            font-weight: 600;
-            font-size: 1rem;
-            color: #d1d5db;
-            display: block;
-            margin-bottom: 8px;
-        }
-        .register-container .form-control {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-            color: #ffffff;
-            padding: 12px;
-            font-size: 1rem;
-            width: 100%;
-            transition: all 0.3s ease;
-        }
-        .register-container .form-control:focus {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: #FFD700; /* Gold border on focus */
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-            outline: none;
-        }
-        .register-container .form-control::placeholder {
-            color: #d1d5db;
-        }
-        .register-container .btn-primary {
-            background: #FFD700; /* Gold button */
-            border: none;
-            padding: 12px 30px;
-            border-radius: 50px;
-            font-weight: 600;
-            color: #031F4B; /* Navy text */
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            margin-right: 10px;
-        }
-        .register-container .btn-primary:hover {
-            background: #FFC107;
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.7);
-        }
-        .register-container .btn-outline {
-            background: transparent;
-            border: 1px solid #FFD700;
-            padding: 12px 30px;
-            border-radius: 50px;
-            font-weight: 600;
-            color: #FFD700;
-            transition: all 0.3s ease;
-        }
-        .register-container .btn-outline:hover {
-            background: #FFD700;
-            color: #031F4B;
-            transform: scale(1.05);
-        }
-        .register-container .message {
-            color: #FFD700; /* Gold for messages */
-            font-size: 1rem;
-            margin-top: 20px;
-            text-align: center;
-        }
-        .btn-group {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        @media (max-width: 768px) {
-            .register-container {
-                margin: 60px 20px;
-                padding: 30px;
-            }
-            .register-container h2 {
-                font-size: 1.8rem;
-            }
-            .register-container .form-control {
-                padding: 10px;
-            }
-            .register-container .btn-primary,
-            .register-container .btn-outline {
-                padding: 10px 20px;
-                width: 100%;
-                margin: 5px 0;
-            }
-            .btn-group {
-                flex-direction: column;
-                gap: 10px;
-            }
-        }
-    </style>
+<style>
+    .reg-card {
+        max-width: 900px;
+        margin: 40px auto;
+        background: rgba(13, 31, 60, 0.4);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 56px;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
 
-    <div class="register-container" data-aos="fade-up" data-aos-duration="1000">
-        <h2>User Sign Up</h2>
-        <form action="{% url 'UserRegisterActions' %}" method="POST" class="space-y-6">
-            {% csrf_token %}
+    .reg-header {
+        text-align: center;
+        margin-bottom: 48px;
+    }
 
-            <div class="form-group" data-aos="fade-up" data-aos-delay="100">
-                <label for="id_name">User Name</label>
+    .reg-header i {
+        display: block;
+        font-size: 3rem;
+        color: var(--gold);
+        margin-bottom: 16px;
+        filter: drop-shadow(0 0 10px rgba(245, 197, 24, 0.3));
+    }
+
+    .reg-header h2 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 2.2rem;
+        color: var(--white);
+    }
+
+    .reg-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+        .reg-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .reg-card {
+            padding: 32px;
+        }
+    }
+
+    .form-actions {
+        margin-top: 40px;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .reg-card .form-group label {
+        color: var(--gray);
+        font-weight: 600;
+    }
+
+    /* Custom styling for Django form fields inside reg-grid */
+    .reg-grid .form-group input,
+    .reg-grid .form-group select,
+    .reg-grid .form-group textarea {
+        width: 100%;
+    }
+</style>
+
+<div class="reg-card" data-aos="fade-up">
+    <div class="reg-header">
+        <i class="fa fa-user-plus"></i>
+        <h2>Join ChequeNet</h2>
+        <p style="color:var(--gray); font-size: 1rem; margin-top: 8px;">Create an account to start using the
+            verification engine</p>
+    </div>
+
+    <form action="{% url 'UserRegisterActions' %}" method="POST" class="reg-form">
+        {% csrf_token %}
+
+        <div class="reg-grid">
+            <div class="form-group" data-aos="fade-up" data-aos-delay="50">
+                <label>Full Name</label>
                 {{ form.name }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="150">
-                <label for="id_loginid">Login ID</label>
+            <div class="form-group" data-aos="fade-up" data-aos-delay="100">
+                <label>Unique Login ID</label>
                 {{ form.loginid }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="200">
-                <label for="id_email">Email</label>
+            <div class="form-group" data-aos="fade-up" data-aos-delay="150">
+                <label>Email Address</label>
                 {{ form.email }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="250">
-                <label for="id_mobile">Mobile</label>
+            <div class="form-group" data-aos="fade-up" data-aos-delay="200">
+                <label>Mobile Number</label>
                 {{ form.mobile }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="300">
-                <label for="id_password">Password</label>
+            <div class="form-group" data-aos="fade-up" data-aos-delay="250">
+                <label>Secure Password</label>
                 {{ form.password }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="350">
-                <label for="id_locality">Locality</label>
-                {{ form.locality }}
-            </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="400">
-                <label for="id_city">City</label>
+            <div class="form-group" data-aos="fade-up" data-aos-delay="300">
+                <label>City</label>
                 {{ form.city }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="450">
-                <label for="id_state">State</label>
+            <div class="form-group" data-aos="fade-up" data-aos-delay="350">
+                <label>State</label>
                 {{ form.state }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="500">
-                <label for="id_status">Status</label>
-                {{ form.status }}
+            <div class="form-group" data-aos="fade-up" data-aos-delay="400">
+                <label>Locality</label>
+                {{ form.locality }}
             </div>
-
-            <div class="form-group" data-aos="fade-up" data-aos-delay="550">
-                <label for="id_address">Address</label>
+            <div class="form-group" style="grid-column: span 2;" data-aos="fade-up" data-aos-delay="450">
+                <label>Residential Address</label>
                 {{ form.address }}
             </div>
-
-            <div class="btn-group" data-aos="zoom-in" data-aos-delay="600">
-                <button type="submit" class="btn btn-primary">Register</button>
-                <button type="reset" class="btn btn-outline">Reset</button>
+            <div class="form-group" style="display:none;">
+                {{ form.status }}
             </div>
+        </div>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="message" data-aos="fade-in" data-aos-delay="700">{{ message }}</p>
-                {% endfor %}
-            {% endif %}
-        </form>
+        <div class="form-actions">
+            <button type="submit" class="btn-gold">
+                <i class="fa fa-check"></i> Complete Registration
+            </button>
+            <button type="reset" class="btn-outline">
+                <i class="fa fa-refresh"></i> Clear Form
+            </button>
+        </div>
+    </form>
+
+    <div
+        style="text-align: center; margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06); color: var(--gray); font-size: 0.95rem;">
+        Already have an account? <a href="{% url 'UserLogin' %}"
+            style="color: var(--gold); text-decoration: none; font-weight: 600;">Sign In</a>
     </div>
+</div>
 {% endblock %}

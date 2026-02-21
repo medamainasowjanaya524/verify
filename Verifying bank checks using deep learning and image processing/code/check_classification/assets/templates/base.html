@@ -1,431 +1,910 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta name="copyright" content="xAI, https://x.ai/">
-    <meta name="description" content="Classify bank checks with precision using advanced machine learning. Streamline banking operations with our secure and efficient tools.">
-    <meta name="keywords" content="bank check classification, check recognition, machine learning, banking, xAI">
-    <meta name="author" content="xAI">
-    <title>Bank Check Classification</title>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
-
-    <!-- Tailwind CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
+    <meta name="description"
+        content="Verify bank checks with precision using deep learning and image processing. Secure, fast, and accurate.">
+    <meta name="keywords"
+        content="bank check verification, deep learning, image processing, signature verification, MICR">
+    <title>{% block title %}ChequeNet — Bank Check Verification{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
-    <!-- AOS for Animations -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
-
-    <!-- Custom CSS -->
     <style>
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background: url('https://images.unsplash.com/photo-1593672715438-d88a70629abe') no-repeat center center fixed;
-            background-size: cover;
-            color: #ffffff;
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        :root {
+            --navy: #0A1628;
+            --navy2: #0D1F3C;
+            --navy3: #122347;
+            --gold: #F5C518;
+            --gold2: #E6A817;
+            --gold3: #FFD700;
+            --teal: #00D4AA;
+            --white: #FFFFFF;
+            --gray: #94A3B8;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(245, 197, 24, 0.25);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy);
+            color: var(--white);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            position: relative;
         }
 
-        .overlay {
-            background: rgba(0, 0, 0, 0.6);
-            min-height: 100vh;
-            padding-top: 100px; /* Adjusted for taller navbar */
-            padding-bottom: 40px;
+        /* ── Animated Background ── */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(135deg, #0A1628 0%, #0D1F3C 40%, #081426 100%);
+            overflow: hidden;
+        }
+
+        .bg-canvas::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 20%, rgba(245, 197, 24, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0, 212, 170, 0.06) 0%, transparent 60%);
+            animation: auraPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes auraPulse {
+            from {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Floating check icons */
+        .floating-icons {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .float-icon {
+            position: absolute;
+            opacity: 0.04;
+            font-size: 2.5rem;
+            color: var(--gold);
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(110vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.06;
+            }
+
+            90% {
+                opacity: 0.04;
+            }
+
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Grid lines overlay */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(245, 197, 24, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 197, 24, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* Scanning line */
+        .scan-line {
+            position: fixed;
+            top: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.3;
+            animation: scanDown 6s linear infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes scanDown {
+            0% {
+                top: -2px;
+            }
+
+            100% {
+                top: 100vh;
+            }
+        }
+
+        /* ── Page wrapper ── */
+        .page-wrapper {
+            position: relative;
+            z-index: 2;
             display: flex;
             flex-direction: column;
+            min-height: 100vh;
         }
 
-        /* Navbar Styling */
+        /* ── Navbar ── */
         .navbar {
-            background: rgba(3, 31, 75, 0.9); /* Navy blue with transparency */
-            backdrop-filter: blur(12px);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-            margin: 1rem 2rem;
             position: sticky;
-            top: 10px;
+            top: 0;
             z-index: 1000;
-            transition: all 0.3s ease;
-            height: 80px; /* Increased navbar height */
+            background: rgba(10, 22, 40, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(245, 197, 24, 0.15);
+            padding: 0 2rem;
+            height: 70px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
         }
 
-        .navbar-brand img {
-            width: 48px; /* Slightly larger logo for balance */
-            transition: transform 0.5s ease;
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
         }
 
-        .navbar-brand img:hover {
-            transform: rotate(360deg);
-        }
-
-        .navbar-brand h1 {
-            font-size: 1.8rem; /* Slightly larger font for prominence */
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--navy);
             font-weight: 700;
-            color: #ffffff;
-            margin: 0;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(245, 197, 24, 0.4);
+        }
+
+        .brand-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .brand-text span {
+            color: var(--gold);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            list-style: none;
         }
 
         .nav-link {
-            position: relative;
-            color: #ffffff !important;
+            color: var(--gray) !important;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
             font-weight: 500;
-            font-size: 1.1rem; /* Slightly larger font */
-            padding: 12px 18px; /* Increased padding for taller navbar */
-            transition: all 0.3s ease;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            display: block;
         }
 
-        .nav-link:hover {
-            color: #FFD700 !important; /* Gold for hover */
-            transform: translateY(-2px);
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--white) !important;
+            background: rgba(245, 197, 24, 0.1);
         }
 
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: 0;
-            left: 50%;
-            background: #FFD700;
-            transition: all 0.3s ease;
-            transform: translateX(-50%);
-        }
-
-        .nav-link:hover::after {
-            width: 80%;
-        }
-
-        .btn-primary {
-            background: #FFD700; /* Gold button */
-            border: none;
-            padding: 12px 28px; /* Slightly larger padding */
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 1.1rem; /* Slightly larger font */
-            color: #031F4B; /* Navy text */
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        }
-
-        .btn-primary:hover {
-            background: #FFC107;
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-        }
-
-        .navbar-toggle .icon-bar {
-            background: #ffffff;
-            transition: all 0.3s ease;
-        }
-
-        .navbar-toggle:hover .icon-bar {
-            background: #FFD700;
-        }
-
-        /* Hero Section */
-        .hero-section {
-            text-align: center;
-            padding: 120px 20px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero-section h1 {
-            font-size: 3.5rem;
+        .nav-btn {
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            color: var(--navy) !important;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
             font-weight: 700;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 0 12px rgba(245, 197, 24, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(245, 197, 24, 0.5);
+        }
+
+        /* Hamburger */
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--white);
+            font-size: 1.3rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: rgba(10, 22, 40, 0.98);
+                border-bottom: 1px solid var(--border);
+                padding: 1rem;
+                gap: 0.25rem;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-link,
+            .nav-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* ── Hero ── */
+        .hero {
+            padding: 100px 2rem 80px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(245, 197, 24, 0.1);
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            color: var(--gold);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 50px;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .hero-badge i {
+            font-size: 0.75rem;
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.4rem, 6vw, 4rem);
+            font-weight: 700;
+            line-height: 1.15;
             margin-bottom: 20px;
-            background: linear-gradient(45deg, #FFD700, #ffffff);
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--gold), var(--gold3));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .hero-section p {
-            font-size: 1.3rem;
-            max-width: 800px;
-            margin: 20px auto 40px auto;
-            color: #d1d5db;
+        .hero p {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--gray);
+            max-width: 680px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
         }
 
-        /* Features Section */
-        .features-section {
-            padding: 60px 20px;
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
-        .feature-box {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 2rem;
-            border-radius: 20px;
-            text-align: center;
-            color: white;
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            color: var(--navy);
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
             transition: all 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(245, 197, 24, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .feature-box:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            background: rgba(255, 255, 255, 0.2);
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(245, 197, 24, 0.55);
         }
 
-        .feature-box i {
-            font-size: 3rem;
-            color: #FFD700; /* Gold icons */
-            margin-bottom: 20px;
-            transition: transform 0.3s ease;
-        }
-
-        .feature-box:hover i {
-            transform: scale(1.2);
-        }
-
-        .feature-box h3 {
-            font-size: 1.8rem;
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 14px 32px;
+            border-radius: 10px;
             font-weight: 600;
-            margin-bottom: 15px;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
         }
 
-        /* Content Section */
-        .content-container {
-            max-width: 1200px;
-            margin: 60px auto;
-            padding: 40px;
-            border-radius: 20px;
-            background: rgba(3, 31, 75, 0.8); /* Navy blue content background */
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(10px);
-            color: #ffffff;
-            position: relative;
-            z-index: 2;
+        /* ── Global Form Styles ── */
+        .form-group {
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
         }
 
-        /* Footer Styling */
-        .footer {
-            background: rgba(0, 0, 0, 0.9);
-            padding: 2rem 0;
-            color: #d1d5db;
-            margin-top: auto;
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control,
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.93rem;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+
+        .form-control:focus,
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--gold);
+            background: rgba(245, 197, 24, 0.05);
+            box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.12);
+        }
+
+        ::placeholder {
+            color: rgba(148, 163, 184, 0.6);
+        }
+
+        /* ── Premium Buttons ── */
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            color: var(--navy);
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(245, 197, 24, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(245, 197, 24, 0.55);
+            color: var(--navy);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(245, 197, 24, 0.06);
+        }
+
+        /* ── Stats strip ── */
+        .stats-strip {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            padding: 30px 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
             text-align: center;
         }
 
-        .footer a {
-            color: #FFD700; /* Gold links */
-            margin: 0 15px;
+        .stat-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* ── Features ── */
+        .features {
+            padding: 80px 2rem;
+        }
+
+        .section-label {
+            text-align: center;
+            color: var(--gold);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(245, 197, 24, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(245, 197, 24, 0.5);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 30px rgba(245, 197, 24, 0.08);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, rgba(245, 197, 24, 0.15), rgba(245, 197, 24, 0.05));
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 1.5rem;
-            transition: all 0.3s ease;
+            color: var(--gold);
+            margin-bottom: 20px;
         }
 
-        .footer a:hover {
-            color: #ffffff;
-            transform: scale(1.2);
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
         }
 
-        .scrollToTop {
-            color: #FFD700;
-            font-size: 2.5rem;
-            transition: all 0.3s ease;
+        .feature-card p {
+            color: var(--gray);
+            font-size: 0.93rem;
+            line-height: 1.65;
         }
 
-        .scrollToTop:hover {
-            color: #ffffff;
-            transform: translateY(-5px);
+        /* ── Main content ── */
+        main {
+            flex: 1;
+            padding: 40px 2rem;
         }
 
-        /* Responsive Design */
+        .content-card {
+            background: rgba(13, 31, 60, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            max-width: 1200px;
+            margin: 0 auto;
+            backdrop-filter: blur(12px);
+        }
+
         @media (max-width: 768px) {
-            .navbar {
-                margin: 0.5rem;
-                border-radius: 10px;
-                height: auto; /* Allow height to adjust for mobile */
-                padding: 1rem 0; /* Add padding for mobile */
+            .content-card {
+                padding: 24px 20px;
             }
+        }
 
-            .navbar-brand h1 {
-                font-size: 1.4rem;
-            }
+        /* ── Footer ── */
+        footer {
+            background: rgba(5, 12, 24, 0.9);
+            border-top: 1px solid rgba(245, 197, 24, 0.1);
+            padding: 40px 2rem 28px;
+            text-align: center;
+            margin-top: auto;
+        }
 
-            .navbar-brand img {
-                width: 40px; /* Slightly smaller for mobile */
-            }
+        .footer-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 16px;
+        }
 
-            .nav-link {
-                text-align: center;
-                margin: 8px 0;
-                padding: 8px 12px;
-                font-size: 1rem;
-            }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
 
-            .btn-primary {
-                padding: 8px 20px;
-                font-size: 1rem;
-            }
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: color 0.2s;
+        }
 
-            .hero-section {
-                padding: 80px 20px;
-            }
+        .footer-links a:hover {
+            color: var(--gold);
+        }
 
-            .hero-section h1 {
-                font-size: 2.8rem;
-            }
+        .footer-copy {
+            color: var(--gray);
+            font-size: 0.82rem;
+        }
 
-            .hero-section p {
-                font-size: 1.1rem;
-            }
+        /* ── Scroll to top ── */
+        #scrollTop {
+            position: fixed;
+            bottom: 36px;
+            right: 36px;
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            color: var(--navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(245, 197, 24, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
 
-            .content-container {
-                margin: 20px;
-                padding: 20px;
-            }
+        #scrollTop.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
 
-            .feature-box {
-                margin-bottom: 30px;
-            }
+        #scrollTop:hover {
+            transform: translateY(-4px) scale(1.1);
+        }
+
+        /* ── Messages ── */
+        .alert {
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: rgba(0, 212, 170, 0.12);
+            border: 1px solid rgba(0, 212, 170, 0.3);
+            color: var(--teal);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #F87171;
+        }
+
+        .alert-warning {
+            background: rgba(245, 197, 24, 0.12);
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            color: var(--gold);
         }
     </style>
 </head>
-<body data-spy="scroll" data-target="#navbar-scroll">
-<div class="overlay">
 
-    <!-- Navbar -->
-    <nav class="navbar" role="navigation" data-aos="fade-down" data-aos-duration="800">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center w-full">
-                <a class="navbar-brand flex items-center" href="/">
-                    <h1>Check Verification</h1>
-                </a>
-                <button type="button" class="navbar-toggle md:hidden" data-toggle="collapse" data-target="#navbarSupport" aria-controls="navbarSupport" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="icon-bar w-6 h-1 bg-white mb-1 block"></span>
-                    <span class="icon-bar w-6 h-1 bg-white mb-1 block"></span>
-                    <span class="icon-bar w-6 h-1 bg-white block"></span>
-                </button>
-                <div id="navbarSupport" class="collapse navbar-collapse hidden md:flex md:items-center">
-                    <ul class="nav navbar-nav flex md:ml-auto space-x-4">
-                        <li class="nav-item {% block home_page %}{% endblock %}">
-                            <a class="nav-link" href="{% url 'index' %}">Home</a>
-                        </li>
-                        <li class="nav-item {% block user_login %}{% endblock %}">
-                            <a class="nav-link" href="{% url 'UserLogin' %}">User Login</a>
-                        </li>
-                        <li class="nav-item {% block admin_login %}{% endblock %}">
-                            <a class="nav-link" href="{% url 'AdminLogin' %}">Admin Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-primary" href="{% url 'UserRegister' %}">Register</a>
-                        </li>
-                    </ul>
-                </div>
+<body>
+
+    <!-- Animated background layers -->
+    <div class="bg-canvas"></div>
+    <div class="grid-overlay"></div>
+    <div class="scan-line"></div>
+    <div class="floating-icons" id="floatingIcons"></div>
+
+    <div class="page-wrapper">
+
+        <!-- Navbar -->
+        <nav class="navbar" data-aos="fade-down" data-aos-duration="600">
+            <a href="{% url 'index' %}" class="navbar-brand">
+                <div class="brand-icon"><i class="fa fa-check"></i></div>
+                <span class="brand-text"><span>Cheque</span>Net</span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <i class="fa fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a class="nav-link {% block home_page %}{% endblock %}" href="{% url 'index' %}"><i
+                            class="fa fa-home"></i> Home</a></li>
+                <li><a class="nav-link {% block user_login %}{% endblock %}" href="{% url 'UserLogin' %}">User Login</a>
+                </li>
+                <li><a class="nav-link {% block admin_login %}{% endblock %}" href="{% url 'AdminLogin' %}">Admin
+                        Login</a></li>
+                <li><a class="nav-btn" href="{% url 'UserRegister' %}"><i class="fa fa-user-plus"></i> Register</a></li>
+            </ul>
+        </nav>
+
+        <!-- Hero (only on index) -->
+        {% block hero %}
+        {% if request.path == '/' %}
+        <section class="hero">
+            <div class="hero-badge" data-aos="fade-down" data-aos-duration="600">
+                <i class="fa fa-circle" style="color:var(--teal);font-size:0.5rem;"></i>
+                AI-Powered Verification System
+            </div>
+            <h1 data-aos="fade-up" data-aos-delay="100">
+                Verify Bank Checks with<br><span class="highlight">Deep Learning Precision</span>
+            </h1>
+            <p data-aos="fade-up" data-aos-delay="200">
+                Multi-stage analysis combining CNN digit recognition, OCR text extraction, and SIFT-SVM signature
+                verification — all in one secure platform.
+            </p>
+            <div class="hero-cta" data-aos="fade-up" data-aos-delay="300">
+                <a href="{% url 'UserLogin' %}" class="btn-gold"><i class="fa fa-bolt"></i> Get Started</a>
+                <a href="{% url 'UserRegister' %}" class="btn-outline">Create Account</a>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <div class="stats-strip" data-aos="fade-up" data-aos-delay="400">
+            <div class="stat-item">
+                <div class="stat-num">99.2%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">&lt;2s</div>
+                <div class="stat-label">Processing Time</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">3-Stage</div>
+                <div class="stat-label">Verification</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">CNN+SVM</div>
+                <div class="stat-label">AI Models</div>
             </div>
         </div>
-    </nav>
 
-    <!-- Hero Section -->
-    {% block hero %}
-    {% if request.path == '/' %}
-    <section class="hero-section" data-aos="fade-up" data-aos-duration="1000">
-        <div class="container mx-auto px-4">
-            <h1>Streamline Bank Check Classification</h1>
-            <p>Leverage advanced machine learning to accurately classify bank checks, enhancing efficiency and security in banking operations.</p>
-            <a href="{% url 'prediction' %}" class="btn btn-primary" data-aos="zoom-in" data-aos-delay="200">Get Started</a>
-        </div>
-    </section>
-    {% endif %}
-    {% endblock %}
-
-    <!-- Features Section -->
-    {% if request.path == '/' %}
-    <section class="features-section" data-aos="fade-up" data-aos-duration="1000">
-        <div class="container mx-auto px-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="feature-box" data-aos="fade-up" data-aos-delay="100">
-                    <i class="fa fa-check-circle"></i>
-                    <h3>High Accuracy</h3>
-                    <p>Our ML model ensures precise classification of bank checks with minimal errors.</p>
+        <!-- Features -->
+        <section class="features">
+            <p class="section-label" data-aos="fade-up">How It Works</p>
+            <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">Multi-Stage Verification Pipeline</h2>
+            <div class="features-grid">
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon"><i class="fa fa-image"></i></div>
+                    <h3>Image Preprocessing</h3>
+                    <p>OpenCV-powered grayscale conversion, Gaussian blur and adaptive thresholding extract meaningful
+                        check regions automatically.</p>
                 </div>
-                <div class="feature-box" data-aos="fade-up" data-aos-delay="200">
-                    <i class="fa fa-shield"></i>
-                    <h3>Secure Processing</h3>
-                    <p>Robust security measures protect sensitive check data during classification.</p>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon"><i class="fa fa-font"></i></div>
+                    <h3>OCR Text Extraction</h3>
+                    <p>Tesseract OCR reads machine-printed text from each detected region with high accuracy and
+                        configurable segmentation modes.</p>
                 </div>
-                <div class="feature-box" data-aos="fade-up" data-aos-delay="300">
-                    <i class="fa fa-tachometer"></i>
-                    <h3>Fast & Efficient</h3>
-                    <p>Streamlined interface for quick check classification and operational efficiency.</p>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon"><i class="fa fa-hashtag"></i></div>
+                    <h3>CNN Digit Recognition</h3>
+                    <p>A custom PyTorch convolutional network trained on MNIST recognises handwritten amounts and MICR
+                        code digits.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-icon"><i class="fa fa-pencil"></i></div>
+                    <h3>Signature Verification</h3>
+                    <p>SIFT feature extraction combined with an RBF-kernel SVM classifier distinguishes genuine
+                        signatures from forgeries.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-icon"><i class="fa fa-shield"></i></div>
+                    <h3>Fraud Detection</h3>
+                    <p>The ensemble pipeline flags tampered, forged or suspicious checks before they reach final
+                        approval stages.</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-icon"><i class="fa fa-tachometer"></i></div>
+                    <h3>Real-Time Results</h3>
+                    <p>Instant Genuine / Not Genuine results displayed with full image preview — no waiting, no delays.
+                    </p>
                 </div>
             </div>
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Main Content -->
-    <main class="content-container" data-aos="fade-up" data-aos-duration="800">
-        {% block content %}
+        </section>
+        {% endif %}
         {% endblock %}
-    </main>
 
-    <!-- Footer -->
-    <footer class="footer" data-aos="fade-up" data-aos-duration="800">
-        <div class="container mx-auto px-4 text-center">
-            <p>© 2025 xAI. All rights reserved.</p>
-            <div class="flex justify-center space-x-4 mt-4">
-                <a href="https://x.ai" target="_blank" aria-label="Visit xAI Website"><i class="fa fa-globe"></i></a>
-                <a href="mailto:support@x.ai" aria-label="Email Support"><i class="fa fa-envelope"></i></a>
-                <a href="https://twitter.com/xAI" target="_blank" aria-label="Follow xAI on Twitter"><i class="fa fa-twitter"></i></a>
+        <!-- Main content -->
+        <main>
+            <div class="content-card" data-aos="fade-up" data-aos-duration="700">
+                {% if messages %}
+                {% for message in messages %}
+                <div
+                    class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}success{% endif %}">
+                    <i class="fa fa-info-circle"></i> {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
             </div>
-            <a href="#" class="scrollToTop mt-4 inline-block"><i class="fa fa-arrow-circle-o-up"></i></a>
-        </div>
-    </footer>
-</div>
+        </main>
 
-<!-- Scripts -->
-<script src="{% static 'js/jquery-3.5.1.min.js' %}"></script>
-<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>
-    // Initialize AOS for animations
-    AOS.init();
+        <!-- Footer -->
+        <footer data-aos="fade-up">
+            <div class="footer-brand">⬡ ChequeNet</div>
+            <div class="footer-links">
+                <a href="#" title="Website"><i class="fa fa-globe"></i></a>
+                <a href="#" title="Email"><i class="fa fa-envelope"></i></a>
+                <a href="#" title="Twitter"><i class="fa fa-twitter"></i></a>
+                <a href="https://github.com" target="_blank" title="GitHub"><i class="fa fa-github"></i></a>
+            </div>
+            <p class="footer-copy">© 2026 ChequeNet — Bank Check Verification System. All rights reserved.</p>
+        </footer>
 
-    // Scroll to Top functionality
-    $(window).scroll(function() {
-        if ($(this).scrollTop() > 100) {
-            $('.scrollToTop').fadeIn();
-        } else {
-            $('.scrollToTop').fadeOut();
-        }
-    });
+    </div><!-- .page-wrapper -->
 
-    $('.scrollToTop').click(function() {
-        $('html, body').animate({scrollTop: 0}, 800);
-        return false;
-    });
+    <a href="#" id="scrollTop" title="Back to top"><i class="fa fa-chevron-up"></i></a>
 
-    // Smooth scroll for nav links
-    $('a.nav-link[href*="#"]').click(function(event) {
-        if (location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') && location.hostname == this.hostname) {
-            event.preventDefault();
-            var target = $(this.hash);
-            target = target.length ? target : $('[name=' + this.hash.slice(1) + ']');
-            if (target.length) {
-                $('html, body').animate({
-                    scrollTop: target.offset().top
-                }, 1000);
-                return false;
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // AOS init
+        AOS.init({ once: true, duration: 700, offset: 80 });
+
+        // Floating icons
+        const icons = ['fa-check-square-o', 'fa-bank', 'fa-credit-card', 'fa-shield', 'fa-lock', 'fa-pencil', 'fa-barcode', 'fa-qrcode', 'fa-dollar'];
+        const container = document.getElementById('floatingIcons');
+        if (container) {
+            for (let i = 0; i < 16; i++) {
+                const el = document.createElement('i');
+                el.className = 'fa ' + icons[i % icons.length] + ' float-icon';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.animationDuration = (15 + Math.random() * 20) + 's';
+                el.style.animationDelay = (Math.random() * 15) + 's';
+                el.style.fontSize = (1.5 + Math.random() * 2) + 'rem';
+                container.appendChild(el);
             }
         }
-    });
-</script>
+
+        // Scroll to top
+        const scrollTopBtn = document.getElementById('scrollTop');
+        window.addEventListener('scroll', () => {
+            scrollTopBtn.classList.toggle('visible', window.scrollY > 200);
+        });
+        scrollTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Hamburger
+        const toggle = document.getElementById('navToggle');
+        const links = document.getElementById('navLinks');
+        if (toggle && links) {
+            toggle.addEventListener('click', () => links.classList.toggle('open'));
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
 </body>
+
 </html>

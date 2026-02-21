@@ -2,93 +2,44 @@
 {% load static %}
 
 {% block title %}
-    ChequeNet: Multi-Stage Deep Learning Framework for Signature and MICR Validation
+ChequeNet — Multi-Stage Bank Check Verification
 {% endblock %}
 
-{% block home_page %}
-    active
-{% endblock %}
+{% block home_page %}active{% endblock %}
 
 {% block content %}
-    <style>
-        /* Custom styles for the content section */
-        .check-section {
-            padding: 60px 20px;
-            background: transparent; /* Transparent to blend with base.html overlay */
-            margin: 50px 20px;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-        .check-section h1 {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 2.8rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 20px;
-            background: linear-gradient(45deg, #FFD700, #ffffff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); /* Gold glow */
-        }
-        .check-section p {
-            font-size: 1.2rem;
-            max-width: 800px;
-            margin: 0 auto 30px auto;
-            color: #d1d5db;
-            font-family: 'Montserrat', sans-serif;
-            line-height: 1.6;
-        }
-        .check-section i {
-            font-size: 3.5rem;
-            color: #FFD700; /* Gold icon */
-            margin-bottom: 20px;
-            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7); /* Gold glow */
-            transition: transform 0.3s ease;
-        }
-        .check-section:hover i {
-            transform: scale(1.2);
-        }
-        .check-section .btn-primary {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 600;
-            background: #FFD700; /* Gold button */
-            color: #031F4B; /* Navy text */
-            padding: 12px 30px;
-            border-radius: 50px;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); /* Gold glow */
-            transition: all 0.3s ease;
-        }
-        .check-section .btn-primary:hover {
-            background: #FFC107;
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.7);
-        }
-        @media (max-width: 768px) {
-            .check-section {
-                padding: 40px 15px;
-                margin: 30px 15px;
-            }
-            .check-section h1 {
-                font-size: 2.2rem;
-            }
-            .check-section p {
-                font-size: 1rem;
-            }
-            .check-section i {
-                font-size: 2.8rem;
-            }
-        }
-    </style>
+<style>
+    .landing-section {
+        text-align: center;
+        max-width: 900px;
+        margin: 0 auto;
+    }
 
-    <section class="check-section" data-aos="fade-up" data-aos-duration="1000">
-        <div class="container mx-auto px-4">
-            <i class="fa fa-check-square-o"></i>
-            <h1>Why Classify Bank Checks?</h1>
-            <p>
-                In the banking industry, accurate and secure check processing is critical. Our advanced machine learning models analyze check details, signatures, and patterns to classify checks with high precision, streamlining operations and enhancing fraud detection.
-            </p>
-            <a href="https://ieeexplore.ieee.org/document/9445171/" target="_blank" class="btn btn-primary" data-aos="zoom-in" data-aos-delay="200">Learn More</a>
-        </div>
-    </section>
+    .landing-icon {
+        font-size: 3.5rem;
+        color: var(--gold);
+        margin-bottom: 24px;
+        filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.4));
+    }
+
+    .paper-link {
+        margin-top: 32px;
+        display: inline-block;
+    }
+</style>
+
+<div class="landing-section" data-aos="zoom-in" data-aos-duration="1000">
+    <div class="landing-icon"><i class="fa fa-shield"></i></div>
+    <h2 class="section-title">Why ChequeNet?</h2>
+    <p class="description" style="color: var(--gray); font-size: 1.1rem; line-height: 1.8; margin-bottom: 32px;">
+        In modern banking, secure check processing is paramount. ChequeNet provides a robust, multi-stage pipeline
+        utilizing deep learning models to validate signatures, recognize MICR codes, and detect fraudulent alterations
+        with unprecedented accuracy.
+    </p>
+    <div class="hero-cta">
+        <a href="https://ieeexplore.ieee.org/document/9445171/" target="_blank" class="btn-outline paper-link">
+            <i class="fa fa-file-text-o"></i> Read Research Paper
+        </a>
+    </div>
+</div>
 {% endblock %}

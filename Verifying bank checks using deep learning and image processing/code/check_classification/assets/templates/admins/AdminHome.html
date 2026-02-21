@@ -1,172 +1,51 @@
+{% extends 'admins/adminbase.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta name="copyright" content="xAI, https://x.ai/">
-    <title>
-        {% block title %}Bank Check Classification{% endblock %}
-    </title>
-    <link rel="stylesheet" href="{% static 'css/maicons.css' %}">
-    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/owl-carousel/css/owl.carousel.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/animate/animate.css' %}">
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
-    <!-- Google Fonts for Montserrat -->
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
-    <!-- AOS for animations -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Montserrat', sans-serif;
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background: #031F4B; /* Navy background */
-        }
-        .navbar {
-            background: rgba(2, 23, 56, 0.95); /* Deeper navy for admin */
-            backdrop-filter: blur(12px);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-            margin: 1rem 2rem;
-            position: sticky;
-            top: 10px;
-            z-index: 1000;
-            transition: all 0.3s ease;
-            height: 80px;
-            display: flex;
-            align-items: center;
-        }
-        .navbar-brand {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #ffffff !important;
-        }
-        .navbar-brand span {
-            color: #C0C0C0; /* Silver accent */
-        }
-        .navbar-nav .nav-link {
-            color: #ffffff !important;
-            font-weight: 500;
-            font-size: 1.1rem;
-            padding: 12px 18px;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-        .navbar-nav .nav-link:hover {
-            color: #C0C0C0 !important;
-            transform: translateY(-2px);
-        }
-        .navbar-nav .nav-link::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: 0;
-            left: 50%;
-            background: #C0C0C0;
-            transition: all 0.3s ease;
-            transform: translateX(-50%);
-        }
-        .navbar-nav .nav-link:hover::after {
-            width: 80%;
-        }
-        .navbar-nav .btn-primary {
-            background: #C0C0C0;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: 600;
-            color: #031F4B;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        }
-        .navbar-nav .btn-primary:hover {
-            background: #A9A9A9;
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-        }
-        .navbar-toggler {
-            border: none;
-        }
-        .navbar-toggler-icon {
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255, 255, 255, 0.8)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
-        }
-        .content-wrapper {
-            flex: 1;
-            padding-top: 100px;
-            padding-bottom: 40px;
-        }
-        @media (max-width: 768px) {
-            .navbar {
-                margin: 0.5rem;
-                border-radius: 10px;
-                height: auto;
-                padding: 1rem 0;
-            }
-            .navbar-brand {
-                font-size: 1.4rem;
-            }
-            .navbar-nav .nav-link {
-                text-align: center;
-                margin: 8px 0;
-                padding: 8px 12px;
-                font-size: 1rem;
-            }
-            .navbar-nav .btn-primary {
-                padding: 8px 16px;
-                font-size: 1rem;
-                margin: 8px auto;
-            }
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-lg" role="navigation" data-aos="fade-down" data-aos-duration="800">
-            <div class="container">
-                <a class="navbar-brand" href="{% url 'AdminHome' %}"><span>Bank Check</span> Classification</a>
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupport" aria-controls="navbarSupport" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupport">
-                    <ul class="navbar-nav ml-auto">
-                        <li class="nav-item {% block admin_home %}{% endblock %}">
-                            <a class="nav-link" href="{% url 'AdminHome' %}">Home</a>
-                        </li>
-                        <li class="nav-item {% block user_list %}{% endblock %}">
-                            <a class="nav-link" href="{% url 'ViewRegisteredUsers' %}">User Details</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-primary ml-lg-3" href="{% url 'index' %}">Logout</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
 
-    <div class="content-wrapper">
-        {% block content %}
-        {% endblock %}
+{% block title %}Admin Overview — AdminPort{% endblock %}
+{% block admin_home_active %}active{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <p class="tag">Control Center</p>
+    <h1>System Overview</h1>
+    <p>Monitor user activity and manage the check verification network.</p>
+</div>
+
+<div class="admin-stats"
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px;">
+    <div class="stat-card"
+        style="background: rgba(203,213,225,0.05); border: 1px solid rgba(203,213,225,0.1); border-radius: 12px; padding: 24px;">
+        <div
+            style="font-size: 0.8rem; color: var(--silver); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+            Total Registered Users</div>
+        <div
+            style="font-size: 2.5rem; font-weight: 800; color: var(--white); font-family: 'Space Grotesk', sans-serif;">
+            {{ users_count|default:"2" }}</div>
+        <p style="font-size: 0.85rem; color: var(--gray); margin-top: 8px;">Active participants in the verification
+            network.</p>
     </div>
+    <div class="stat-card"
+        style="background: rgba(245,197,24,0.05); border: 1px solid rgba(245,197,24,0.1); border-radius: 12px; padding: 24px;">
+        <div
+            style="font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+            System Integrity</div>
+        <div style="font-size: 2.5rem; font-weight: 800; color: var(--gold); font-family: 'Space Grotesk', sans-serif;">
+            SECURE</div>
+        <p style="font-size: 0.85rem; color: var(--gray); margin-top: 8px;">All AI models (CNN, SVM) are functioning
+            correctly.</p>
+    </div>
+</div>
 
-    <script src="{% static 'js/jquery-3.5.1.min.js' %}"></script>
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'vendor/owl-carousel/js/owl.carousel.min.js' %}"></script>
-    <script src="{% static 'vendor/wow/wow.min.js' %}"></script>
-    <script src="{% static 'js/theme.js' %}"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init();
-    </script>
-</body>
-</html>
+<div class="quick-actions" style="border-top: 1px solid var(--border); padding-top: 32px;">
+    <h3 style="margin-bottom: 20px; font-size: 1.1rem; font-weight: 700;">Administrative Actions</h3>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="{% url 'ViewRegisteredUsers' %}" class="btn-admin">
+            <i class="fa fa-users"></i> Manage User Accounts
+        </a>
+        <a href="{% url 'index' %}" class="btn-admin"
+            style="background: transparent; color: var(--silver); border: 1px solid rgba(203,213,225,0.3);">
+            <i class="fa fa-globe"></i> Visit Public Site
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,145 +1,50 @@
 {% extends 'users/userbase.html' %}
 {% load static %}
 
-{% block title %}
-    Training Results - ChequeNet
-{% endblock %}
-
-{% block training_active %}
-    active
-{% endblock %}
+{% block title %}Training Status — ChequeNet{% endblock %}
+{% block training_active %}active{% endblock %}
 
 {% block content %}
-<style>
-    .training-results-container {
-        max-width: 1000px;
-        margin: 60px auto;
-        padding: 40px;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 20px;
-        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(12px);
-        color: #ffffff;
-        font-family: 'Montserrat', sans-serif;
-        text-align: center;
-        border: 2px solid transparent;
-        background-clip: padding-box;
-        position: relative;
-        overflow: hidden;
-    }
-    .training-results-container::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        border-radius: 20px;
-        padding: 2px;
-        background: linear-gradient(45deg, #FFD700, #ffffff);
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        z-index: -1;
-    }
-    .training-results-container h2 {
-        font-size: 2.8rem;
-        font-weight: 700;
-        margin-bottom: 20px;
-        background: linear-gradient(45deg, #FFD700, #ffffff);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        text-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
-        animation: glow 2s ease-in-out infinite alternate;
-    }
-    @keyframes glow {
-        from { text-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
-        to { text-shadow: 0 0 16px rgba(255, 215, 0, 0.8); }
-    }
-    .training-results-container .metrics-table {
-        width: 100%;
-        border-collapse: collapse;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        overflow: hidden;
-        margin: 20px 0;
-    }
-    .training-results-container .metrics-table th,
-    .training-results-container .metrics-table td {
-        padding: 15px;
-        text-align: center;
-        font-size: 1rem;
-        color: #d1d5db; /* Light gray for visibility */
-    }
-    .training-results-container .metrics-table th {
-        background: linear-gradient(45deg, rgba(255, 215, 0, 0.3), rgba(255, 255, 255, 0.2));
-        font-weight: 600;
-        color: #ffffff;
-        text-transform: uppercase;
-    }
-    .training-results-container .metrics-table tr {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        transition: background 0.3s ease;
-    }
-    .training-results-container .metrics-table tr:hover {
-        background: rgba(255, 255, 255, 0.15);
-    }
-    .training-results-container .error-message {
-        font-size: 1.2rem;
-        color: #ff6b6b; /* Red for error visibility */
-        margin: 20px 0;
-    }
-    .training-results-container .btn-back {
-        background: linear-gradient(135deg, #FFD700, #FFC107);
-        border: none;
-        padding: 12px 30px;
-        border-radius: 50px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: #031F4B;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        text-decoration: none;
-        display: inline-block;
-    }
-    .training-results-container .btn-back:hover {
-        background: linear-gradient(135deg, #FFC107, #FFD700);
-        transform: translateY(-3px) scale(1.05);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    }
-    @media (max-width: 768px) {
-        .training-results-container {
-            margin: 30px 15px;
-            padding: 20px;
-        }
-        .training-results-container h2 {
-            font-size: 2rem;
-        }
-        .training-results-container .metrics-table th,
-        .training-results-container .metrics-table td {
-            padding: 10px;
-            font-size: 0.9rem;
-        }
-        .training-results-container .error-message {
-            font-size: 1rem;
-        }
-        .training-results-container .btn-back {
-            padding: 10px 20px;
-            font-size: 0.9rem;
-        }
-    }
-</style>
+<div class="page-heading" data-aos="fade-down">
+    <p class="sub">Machine Learning</p>
+    <h1>Model Training Status</h1>
+    <p>Real-time performance metrics for CNN and SVM models.</p>
+</div>
 
-<section class="training-results-container" data-aos="fade-up" data-aos-duration="1000">
-    <h2>Training Results</h2>
-    {% if metrics %}
-        <div class="metrics-table" data-aos="fade-up" data-aos-delay="100">
-            {{ metrics|safe }}
-        </div>
-    {% else %}
-        <p class="error-message" data-aos="fade-up" data-aos-delay="100">Error occurred during training. Please try again or contact support.</p>
-    {% endif %}
-    <a href="{% url 'UserHome' %}" class="btn-back" data-aos="fade-up" data-aos-delay="200">Back to Home</a>
-</section>
+{% if metrics %}
+<div class="results-table-container" data-aos="fade-up">
+    <div
+        style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 20px; overflow-x: auto;">
+        {{ metrics|safe }}
+    </div>
+
+    <div style="margin-top: 32px; display: flex; justify-content: center; gap: 16px;">
+        <a href="{% url 'prediction' %}" class="btn-gold">
+            <i class="fa fa-search"></i> Proceed to Prediction
+        </a>
+        <a href="{% url 'UserHome' %}" class="btn-ghost">
+            <i class="fa fa-home"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+    // Add custom classes to the generated metrics table
+    document.addEventListener('DOMContentLoaded', function () {
+        const table = document.querySelector('.results-table-container table');
+        if (table) {
+            table.classList.add('premium-table');
+            // Style the headers specifically if needed
+        }
+    });
+</script>
+{% else %}
+<div style="text-align: center; padding: 40px;" data-aos="zoom-in">
+    <i class="fa fa-exclamation-triangle" style="font-size: 3rem; color: var(--gold); margin-bottom: 20px;"></i>
+    <h3>Training Interrupted</h3>
+    <p style="color:var(--gray); margin-bottom: 30px;">An error occurred during the training process or no data was
+        returned.</p>
+    <a href="{% url 'training' %}" class="btn-gold">Retry Training</a>
+</div>
+{% endif %}
 {% endblock %}

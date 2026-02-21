@@ -1,83 +1,48 @@
 {% extends 'users/userbase.html' %}
 {% load static %}
 
-{% block title %}
-    User Home - ChequeNet
-{% endblock %}
-
-{% block user_home_active %}
-    active
-{% endblock %}
+{% block title %}Welcome — ChequeNet Dashboard{% endblock %}
+{% block user_home_active %}active{% endblock %}
 
 {% block content %}
-<style>
-    .user-home-container {
-        max-width: 1000px;
-        margin: 60px auto;
-        padding: 40px;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 20px;
-        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(12px);
-        color: #ffffff;
-        font-family: 'Montserrat', sans-serif;
-        text-align: center;
-        border: 2px solid transparent;
-        background-clip: padding-box;
-        position: relative;
-        overflow: hidden;
-    }
-    .user-home-container::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        border-radius: 20px;
-        padding: 2px;
-        background: linear-gradient(45deg, #FFD700, #ffffff);
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        z-index: -1;
-    }
-    .user-home-container h1 {
-        font-size: 2.8rem;
-        font-weight: 700;
-        margin-bottom: 20px;
-        background: linear-gradient(45deg, #FFD700, #ffffff);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        text-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
-        animation: glow 2s ease-in-out infinite alternate;
-    }
-    @keyframes glow {
-        from { text-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
-        to { text-shadow: 0 0 16px rgba(255, 215, 0, 0.8); }
-    }
-    .user-home-container p {
-        font-size: 1.2rem;
-        line-height: 1.6;
-        color: #d1d5db;
-        margin-bottom: 0;
-    }
-    @media (max-width: 768px) {
-        .user-home-container {
-            margin: 30px 15px;
-            padding: 20px;
-        }
-        .user-home-container h1 {
-            font-size: 2rem;
-        }
-        .user-home-container p {
-            font-size: 1rem;
-        }
-    }
-</style>
+<div class="page-heading" data-aos="fade-down">
+    <p class="sub">Dashboard</p>
+    <h1>Welcome Back, <span style="color:var(--gold);">User</span></h1>
+    <p>Your AI-powered check verification hub is ready.</p>
+</div>
 
-<div class="user-home-container" data-aos="fade-up" data-aos-duration="1000">
-    <h1>Welcome to ChequeNet</h1>
-    <p>Our system leverages advanced machine learning to classify bank checks accurately, ensuring secure and efficient financial transactions. Upload check images, analyze classification results, and contribute to streamlined banking operations with cutting-edge technology.</p>
+<div class="stats-grid"
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 40px;">
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-icon" style="margin-bottom: 15px;"><i class="fa fa-search"></i></div>
+        <h3 style="margin-bottom: 8px;">Run Prediction</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 20px;">Upload a check image for real-time verification and fraud
+            analysis.</p>
+        <a href="{% url 'prediction' %}" class="btn-gold" style="padding: 8px 20px; font-size: 0.8rem;">Start Analysis
+            <i class="fa fa-arrow-right"></i></a>
+    </div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-icon" style="margin-bottom: 15px;"><i class="fa fa-cogs"></i></div>
+        <h3 style="margin-bottom: 8px;">Train Models</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 20px;">Initialize or retrain the CNN and SVM models for better
+            accuracy.</p>
+        <a href="{% url 'training' %}" class="btn-ghost" style="padding: 8px 20px; font-size: 0.8rem;">Open Training</a>
+    </div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-icon" style="margin-bottom: 15px;"><i class="fa fa-database"></i></div>
+        <h3 style="margin-bottom: 8px;">View Dataset</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 20px;">Browse the bank check image dataset used for training.</p>
+        <a href="{% url 'DatasetView' %}" class="btn-ghost" style="padding: 8px 20px; font-size: 0.8rem;">Browse
+            Files</a>
+    </div>
+</div>
+
+<div class="feature-card" style="max-width: 100%;" data-aos="fade-up" data-aos-delay="400">
+    <h3 style="margin-bottom: 16px;"><i class="fa fa-info-circle" style="color:var(--gold);"></i> About ChequeNet</h3>
+    <p style="font-size: 0.95rem; line-height: 1.8;">
+        ChequeNet leverages a sophisticated ensemble of computer vision techniques. It first segmentates the check into
+        functional regions (Amount, Signature, MICR), then uses a Tesseract-powered OCR and a custom PyTorch CNN for
+        text/digit recognition. Finally, an RBF-SVM classifier analyzes SIFT descriptors to detect signature forgeries.
+    </p>
 </div>
 {% endblock %}

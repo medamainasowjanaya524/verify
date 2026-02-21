@@ -1,27 +1,169 @@
 {% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block title %}Dataset Viewer — ChequeNet{% endblock %}
+
 {% block content %}
-<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.16/css/jquery.dataTables.css">
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.16/js/jquery.dataTables.js"></script>
-<script type="text/javascript">
-    $(document).ready(function(){
-        $('table').DataTable({
-            "pageLength": 50
-        });
-    });
-</script>
-<div class="section-header">
-    <h2 class="section-title wow fadeInDown">Dataset View: Check Images</h2>
-    <p class="wow fadeInDown">List of check images in the dataset directory</p>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.css">
+
+<style>
+    .dataset-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .dataTables_wrapper {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 24px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        color: var(--gray) !important;
+    }
+
+    .dataTables_length select,
+    .dataTables_filter input {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 8px !important;
+        color: var(--white) !important;
+        padding: 4px 12px !important;
+        outline: none !important;
+    }
+
+    /* Style the dropdown options */
+    .dataTables_length select option {
+        background: var(--navy2);
+        color: var(--white);
+    }
+
+    table.dataTable {
+        border-collapse: collapse !important;
+        margin: 20px 0 !important;
+        border: none !important;
+    }
+
+    table.dataTable thead th {
+        background: rgba(245, 197, 24, 0.08) !important;
+        color: var(--gold) !important;
+        border-bottom: 1px solid var(--border) !important;
+        text-transform: uppercase !important;
+        font-size: 0.8rem !important;
+        letter-spacing: 1.5px !important;
+        padding: 18px 15px !important;
+        position: relative;
+    }
+
+    /* Fix sorting icon artifacts */
+    table.dataTable thead .sorting,
+    table.dataTable thead .sorting_asc,
+    table.dataTable thead .sorting_desc {
+        background-image: none !important;
+    }
+
+    table.dataTable thead th::after {
+        font-family: 'FontAwesome';
+        position: absolute;
+        right: 12px;
+        opacity: 0.3;
+        font-size: 0.7rem;
+    }
+
+    table.dataTable thead .sorting::after {
+        content: "\f0dc";
+    }
+
+    table.dataTable thead .sorting_asc::after {
+        content: "\f0de";
+        opacity: 1;
+        color: var(--gold);
+    }
+
+    table.dataTable thead .sorting_desc::after {
+        content: "\f0dd";
+        opacity: 1;
+        color: var(--gold);
+    }
+
+    table.dataTable tbody tr {
+        background: transparent !important;
+    }
+
+    table.dataTable tbody td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+        color: var(--gray) !important;
+        font-size: 0.93rem !important;
+        padding: 15px !important;
+    }
+
+    table.dataTable tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.04) !important;
+        color: var(--white) !important;
+    }
+
+    .dataTables_info,
+    .dataTables_paginate {
+        color: var(--gray) !important;
+        margin-top: 15px !important;
+    }
+
+    .paginate_button {
+        color: var(--gray) !important;
+        border-radius: 6px !important;
+        border: 1px solid transparent !important;
+    }
+
+    .paginate_button.current {
+        background: var(--gold) !important;
+        color: var(--navy) !important;
+        border: 1px solid var(--gold) !important;
+    }
+</style>
+
+<div class="dataset-header" data-aos="fade-down">
+    <div class="page-heading" style="margin-bottom: 0;">
+        <p class="sub">Data Management</p>
+        <h1>Check Dataset View</h1>
+        <p>List of check images currently in the processing directory.</p>
+    </div>
+    <a href="{% url 'UserHome' %}" class="btn-ghost">
+        <i class="fa fa-arrow-left"></i> Back to Dashboard
+    </a>
 </div>
 
-<div class="row" style="margin:10px;">
+<div class="table-card" data-aos="fade-up">
     {% if data %}
-        {{ data|safe }}
+    {{ data|safe }}
     {% else %}
-        <p>No images found in the dataset directory.</p>
+    <div
+        style="text-align: center; padding: 60px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid var(--border);">
+        <i class="fa fa-folder-open-o"
+            style="font-size: 3rem; color: var(--gold); margin-bottom: 20px; opacity: 0.5;"></i>
+        <h3>No Data Available</h3>
+        <p style="color:var(--gray);">No images were found in the dataset directory.</p>
+    </div>
     {% endif %}
 </div>
 
-<a href="{% url 'UserHome' %}" class="btn btn-primary">Back to Home</a>
+{% block extra_scripts %}
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.js"></script>
+<script>
+    $(document).ready(function () {
+        if ($('table').length) {
+            $('table').DataTable({
+                pageLength: 20,
+                ordering: true,
+                responsive: true,
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search files..."
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
 {% endblock %}

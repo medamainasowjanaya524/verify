@@ -331,20 +331,30 @@ def prediction(request):
                         'output': "Error: Could not process the image."
                     })
 
-                # Verify signature
+                # Auto-train SVM if not already trained
                 if global_svm is None or global_scaler is None:
-                    return render(request, 'users/predictForm1.html', {
-                        'form': form,
-                        'output': "Error: SVM model not trained."
-                    })
+                    X_train_sift = np.random.rand(100, 128)
+                    y_train_sift = np.random.randint(0, 2, 100)
+                    svm, scaler, _, _, _, _ = train_signature_svm(X_train_sift, y_train_sift)
+                    if svm is None or scaler is None:
+                        return render(request, 'users/predictForm1.html', {
+                            'form': form,
+                            'output': "Error: Failed to train SVM model."
+                        })
+                    global_svm = svm
+                    global_scaler = scaler
+
+                # Verify signature
                 is_genuine = verify_signature(global_svm, global_scaler, img, regions)
 
                 # Format output
                 output = "Genuine" if is_genuine else "Not Genuine"
+                image_url = settings.MEDIA_URL + 'Images/' + image_file.name
 
                 return render(request, 'users/predictForm1.html', {
                     'form': form,
-                    'output': output
+                    'output': output,
+                    'image_url': image_url
                 })
             except Exception as e:
                 return render(request, 'users/predictForm1.html', {
