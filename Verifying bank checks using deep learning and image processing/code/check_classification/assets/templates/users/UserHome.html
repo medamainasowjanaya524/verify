@@ -1,0 +1,83 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block title %}
+    User Home - ChequeNet
+{% endblock %}
+
+{% block user_home_active %}
+    active
+{% endblock %}
+
+{% block content %}
+<style>
+    .user-home-container {
+        max-width: 1000px;
+        margin: 60px auto;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(12px);
+        color: #ffffff;
+        font-family: 'Montserrat', sans-serif;
+        text-align: center;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        position: relative;
+        overflow: hidden;
+    }
+    .user-home-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 20px;
+        padding: 2px;
+        background: linear-gradient(45deg, #FFD700, #ffffff);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        z-index: -1;
+    }
+    .user-home-container h1 {
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        background: linear-gradient(45deg, #FFD700, #ffffff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+        animation: glow 2s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+        from { text-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
+        to { text-shadow: 0 0 16px rgba(255, 215, 0, 0.8); }
+    }
+    .user-home-container p {
+        font-size: 1.2rem;
+        line-height: 1.6;
+        color: #d1d5db;
+        margin-bottom: 0;
+    }
+    @media (max-width: 768px) {
+        .user-home-container {
+            margin: 30px 15px;
+            padding: 20px;
+        }
+        .user-home-container h1 {
+            font-size: 2rem;
+        }
+        .user-home-container p {
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<div class="user-home-container" data-aos="fade-up" data-aos-duration="1000">
+    <h1>Welcome to ChequeNet</h1>
+    <p>Our system leverages advanced machine learning to classify bank checks accurately, ensuring secure and efficient financial transactions. Upload check images, analyze classification results, and contribute to streamlined banking operations with cutting-edge technology.</p>
+</div>
+{% endblock %}

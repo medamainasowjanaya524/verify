@@ -1,0 +1,271 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block title %}
+    Check Classification - ChequeNet
+{% endblock %}
+
+{% block prediction_active %}
+    active
+{% endblock %}
+
+{% block content %}
+<style>
+    .check-classification-container {
+        max-width: 800px;
+        margin: 60px auto;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(12px);
+        color: #ffffff;
+        font-family: 'Montserrat', sans-serif;
+        text-align: center;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        position: relative;
+        overflow: hidden;
+    }
+    .check-classification-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 20px;
+        padding: 2px;
+        background: linear-gradient(45deg, #FFD700, #ffffff);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        z-index: -1;
+    }
+    .check-classification-container h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        background: linear-gradient(45deg, #FFD700, #ffffff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+        animation: glow 2s ease-in-out infinite alternate;
+    }
+    .check-classification-container h2 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #d1d5db;
+        margin-bottom: 20px;
+    }
+    @keyframes glow {
+        from { text-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
+        to { text-shadow: 0 0 16px rgba(255, 215, 0, 0.8); }
+    }
+    .result {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease;
+    }
+    .result:hover {
+        transform: scale(1.02);
+    }
+    .result h3 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 10px;
+    }
+    .result p {
+        font-size: 1.5rem;
+        font-weight: bold;
+        padding: 10px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+    .result p.genine {
+        background: linear-gradient(45deg, #34D399, #6EE7B7);
+        color: #ffffff;
+    }
+    .result p.forged {
+        background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
+        color: #ffffff;
+    }
+    .control-form {
+        margin: 30px 0;
+    }
+    .sm-table {
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 500px;
+    }
+    .sm-table td {
+        padding: 15px;
+        font-size: 1.1rem;
+        color: #d1d5db;
+        vertical-align: middle;
+    }
+    .sm-table input[type="file"] {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 5px;
+        padding: 8px;
+        width: 100%;
+        transition: border-color 0.3s ease;
+    }
+    .sm-table input[type="file"]:hover {
+        border-color: #FFD700;
+    }
+    .image-preview {
+        margin: 20px auto;
+        max-width: 300px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        display: none;
+    }
+    .image-preview img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #FFD700, #FFC107);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #031F4B;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #FFC107, #FFD700);
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    .btn-primary:disabled {
+        background: linear-gradient(135deg, #A9A9A9, #C0C0C0);
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    .loading-spinner {
+        display: none;
+        width: 30px;
+        height: 30px;
+        border: 4px solid #FFD700;
+        border-top: 4px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 10px auto;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    @media (max-width: 768px) {
+        .check-classification-container {
+            margin: 30px 15px;
+            padding: 20px;
+        }
+        .check-classification-container h1 {
+            font-size: 2.2rem;
+        }
+        .check-classification-container h2 {
+            font-size: 1.6rem;
+        }
+        .sm-table td {
+            padding: 10px;
+            font-size: 1rem;
+        }
+        .result h3 {
+            font-size: 1.5rem;
+        }
+        .result p {
+            font-size: 1.2rem;
+        }
+        .btn-primary {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+        .image-preview {
+            max-width: 200px;
+        }
+    }
+</style>
+
+<div class="check-classification-container" data-aos="fade-up" data-aos-duration="1000">
+    <h2 data-aos="fade-up" data-aos-delay="100">Check Classification.</h2>
+    <h1 data-aos="fade-up" data-aos-delay="200">Upload Check Image</h1>
+
+    {% if output %}
+        <div class="result" data-aos="zoom-in" data-aos-delay="300">
+            <h3>Prediction Result</h3>
+            <p class="{% if output == 'Genuine' %}genine{% else %}forged{% endif %}">
+                Check is {{ output }}
+            </p>
+        </div>
+    {% endif %}
+
+    <form action="{% url 'prediction' %}" class="control-form" method="post" enctype="multipart/form-data" id="checkForm">
+        {% csrf_token %}
+        <table class="sm-table" data-aos="fade-up" data-aos-delay="400">
+            <tr>
+                <td>Check Image</td>
+                <td>{{ form.image }}</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>
+                    <button type="submit" class="btn-primary" id="submitBtn">Process Check</button>
+                    <div class="loading-spinner" id="loadingSpinner"></div>
+                </td>
+            </tr>
+        </table>
+    </form>
+
+    <div class="image-preview" id="imagePreview" data-aos="fade-up" data-aos-delay="500">
+        <img id="previewImg" src="#" alt="Image Preview">
+    </div>
+
+    <a href="{% url 'UserHome' %}" class="btn-primary" data-aos="fade-up" data-aos-delay="600">Back to Home</a>
+</div>
+
+<script>
+    document.getElementById('checkForm').addEventListener('submit', function() {
+        const submitBtn = document.getElementById('submitBtn');
+        const spinner = document.getElementById('loadingSpinner');
+        submitBtn.disabled = true;
+        spinner.style.display = 'block';
+    });
+
+    const input = document.querySelector('input[type="file"]');
+    const preview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+
+    input.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

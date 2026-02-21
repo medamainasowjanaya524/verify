@@ -1,0 +1,233 @@
+{% extends 'admins/adminbase.html' %}
+{% load static %}
+
+{% block title %}
+    User List - Bank Check Classification
+{% endblock %}
+
+{% block user_list %}
+    active
+{% endblock %}
+
+{% block content %}
+    <style>
+        body {
+            background-color: #031F4B; /* Solid navy background */
+            font-family: 'Montserrat', sans-serif;
+        }
+        .user-list-container {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 40px;
+            background: rgba(2, 23, 56, 0.85) url('https://images.unsplash.com/photo-1516321310765-79e2b2b6a308') no-repeat center center;
+            background-size: cover;
+            background-blend-mode: overlay;
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        .user-list-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(45deg, #C0C0C0, #ffffff);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: -1;
+        }
+        .user-list-container h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #C0C0C0, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 12px rgba(192, 192, 192, 0.6);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 8px rgba(192, 192, 192, 0.4);
+            }
+            to {
+                text-shadow: 0 0 16px rgba(192, 192, 192, 0.8);
+            }
+        }
+        .user-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .user-table th,
+        .user-table td {
+            padding: 16px;
+            text-align: center;
+            font-size: 1rem;
+            color: #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        .user-table th {
+            background: linear-gradient(45deg, rgba(192, 192, 192, 0.3), rgba(255, 255, 255, 0.2));
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .user-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        .user-table tr:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.01);
+        }
+        .status-waiting {
+            background: linear-gradient(45deg, #FFC107, #FFD54F);
+            color: #000000;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .status-active {
+            background: linear-gradient(45deg, #34D399, #6EE7B7);
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .btn-activate {
+            background: linear-gradient(45deg, #C0C0C0, #E0E0E0);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #031F4B;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-activate:hover {
+            background: linear-gradient(45deg, #A9A9A9, #C0C0C0);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            color: #031F4B;
+        }
+        .status-activated {
+            color: #34D399;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .no-users {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #d1d5db;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        @media (max-width: 768px) {
+            .user-list-container {
+                margin: 30px 15px;
+                padding: 20px;
+            }
+            .user-list-container h1 {
+                font-size: 2rem;
+            }
+            .user-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+                border-radius: 8px;
+            }
+            .user-table th,
+            .user-table td {
+                padding: 12px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+            .btn-activate {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+            .status-waiting,
+            .status-active {
+                padding: 5px 8px;
+                font-size: 0.85rem;
+            }
+            .status-activated {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+
+    <div class="user-list-container" data-aos="fade-up" data-aos-duration="1000">
+        <h1>User List</h1>
+        {% if data %}
+        <table class="user-table" data-aos="fade-up" data-aos-delay="100">
+            <thead>
+                <tr>
+                    <th>Sno</th>
+                    <th>Name</th>
+                    <th>Login ID</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Locality</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in data %}
+                <tr data-aos="fade-up" data-aos-delay="{% cycle '150' '200' '250' %}">
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.loginid }}</td>
+                    <td>{{ user.mobile }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.locality }}</td>
+                    <td>
+                        {% if user.status == 'waiting' %}
+                            <span class="status-waiting">Waiting</span>
+                        {% else %}
+                            <span class="status-active">Activated</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.status == 'waiting' %}
+                            <a class="btn-activate" href="/AdminActivaUsers/?uid={{ user.id }}">Activate</a>
+                        {% else %}
+                            <span class="status-activated"><i class="fa fa-check"></i> Activated</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-users" data-aos="fade-up" data-aos-delay="100">No users available.</p>
+        {% endif %}
+    </div>
+{% endblock %}

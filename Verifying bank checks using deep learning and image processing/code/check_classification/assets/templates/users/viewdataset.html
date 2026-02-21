@@ -1,0 +1,27 @@
+{% extends 'users/userbase.html' %}
+{% block content %}
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.16/css/jquery.dataTables.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.16/js/jquery.dataTables.js"></script>
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('table').DataTable({
+            "pageLength": 50
+        });
+    });
+</script>
+<div class="section-header">
+    <h2 class="section-title wow fadeInDown">Dataset View: Check Images</h2>
+    <p class="wow fadeInDown">List of check images in the dataset directory</p>
+</div>
+
+<div class="row" style="margin:10px;">
+    {% if data %}
+        {{ data|safe }}
+    {% else %}
+        <p>No images found in the dataset directory.</p>
+    {% endif %}
+</div>
+
+<a href="{% url 'UserHome' %}" class="btn btn-primary">Back to Home</a>
+{% endblock %}
